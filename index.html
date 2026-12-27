@@ -52,6 +52,7 @@ a.card:active,button.card:active{transform:scale(.99)}
 .pg summary{display:flex;align-items:center;gap:10px;padding:14px;font:600 16px var(--head);color:var(--deep);cursor:pointer;list-style:none}.pg summary::-webkit-details-marker{display:none}
 .pg summary span{flex:1}.pg summary small{font:500 14px Sarabun;background:var(--soft);border-radius:999px;padding:2px 11px}.pg summary::after{content:'▾';color:var(--muted)}.pg[open] summary::after{content:'▴'}
 .pg>div{padding:0 10px 4px}.pg .card{box-shadow:none;margin-bottom:8px;font-weight:600}.pg .sub{font-weight:400;display:block}
+.cr{text-align:center;margin:22px 0 0}.cr button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.chips button{min-height:42px;padding:0 13px;border:1px solid #cddde8;border-radius:999px;background:#fff;font-size:15px;font-weight:500}.chips .on{background:var(--main);border-color:var(--main);color:#fff}
 input,select,textarea{width:100%;min-height:48px;padding:10px 13px;font-size:16px;background:#fff;border:1px solid #b9cedd;border-radius:12px}textarea{min-height:112px;resize:vertical;line-height:1.55}
 label{display:block;font-weight:600;margin:15px 0 5px}label small{font-weight:400;color:var(--muted);font-size:14px}
@@ -158,10 +159,11 @@ const tile = (b, s, a, c, sm) => `<a class="card" ${a}><b ${c ? `class="${c}"` :
 
 /* ---------- หน้าเข้าแอป ---------- */
 const login = () => {
-  const G = [['👔', 'ผู้บริหาร', people.filter(x => x.role === EXEC)], ['⚙️', 'เจ้าหน้าที่', people.filter(x => x.role !== EXEC && x.role !== ADMIN)], ['🛠️', 'ผู้ดูแลระบบ', people.filter(x => x.role === ADMIN)]].filter(g => g[2].length);
+  const A = people.filter(x => x.role === ADMIN), G = [['👔', 'ผู้บริหาร', people.filter(x => x.role === EXEC)], ['⚙️', 'เจ้าหน้าที่', people.filter(x => x.role !== EXEC && x.role !== ADMIN)]].filter(g => g[2].length);
   app.innerHTML = `<div class="bnr"><picture><source media="(min-width:820px)" srcset="banner-wide.svg"><img src="banner.svg" alt="ประตูระบายน้ำริมคลองในคืนฝนตก"></picture><div><b>${ORG}</b><span>สำนักการระบายน้ำ<br>กรุงเทพมหานคร</span></div></div>${inst()}
    <input id="pq" type="search" placeholder="🔍 พิมพ์ชื่อเพื่อค้นหา" aria-label="ค้นหาชื่อ"><p class="sub">แตะชื่อของคุณ</p>
-   ${G.map(g => `<details class="pg" ${g[1] === 'เจ้าหน้าที่' ? 'open' : ''}><summary>${g[0]} <span>${g[1]}</span><small>${g[2].length} คน</small></summary><div>${g[2].map(x => `<button class="card" data-login="${esc(x.name)}">${esc(x.name)}${x.title ? `<span class="sub">${esc(x.title)}</span>` : ''}</button>`).join('')}</div></details>`).join('')}`;
+   ${G.map(g => `<details class="pg" ${g[1] === 'เจ้าหน้าที่' ? 'open' : ''}><summary>${g[0]} <span>${g[1]}</span><small>${g[2].length} คน</small></summary><div>${g[2].map(x => `<button class="card" data-login="${esc(x.name)}">${esc(x.name)}${x.title ? `<span class="sub">${esc(x.title)}</span>` : ''}</button>`).join('')}</div></details>`).join('')}
+   ${A.length ? `<p class="cr">${A.map(x => `<button data-login="${esc(x.name)}">ผู้ดูแลระบบ${A.length > 1 ? ' ' + esc(x.name) : ''}</button>`).join('')}</p>` : ''}`;
   $('pq').oninput = e => { const q = e.target.value.trim(); app.querySelectorAll('.pg').forEach((g, i) => { let n = 0; g.querySelectorAll('.card').forEach(b => { b.hidden = q && !b.textContent.includes(q); n += !b.hidden; }); g.hidden = !n; g.open = q ? true : G[i][1] === 'เจ้าหน้าที่'; }); };
 };
 const pinPage = name => {
